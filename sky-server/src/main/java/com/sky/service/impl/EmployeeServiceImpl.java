@@ -112,4 +112,15 @@ public class EmployeeServiceImpl implements EmployeeService {
         return new PageResult(total,records);
     }
 
+    @Override
+    public void startOrStop(Integer status, Long id) {
+        Employee employee = new Employee();
+        employee.setId(id);
+        employee.setStatus(status);
+
+        //使用Builder模式设置id和status : Employee employee = Employee.builder().id(id).status(status).build();
+
+        employeeMapper.update(employee);
+    }
+
 }
