@@ -6,8 +6,8 @@
     <select id="pageQuery" resultType="com.sky.entity.Employee">
         select * from employee
         <where>
-            <if test="name != null and name != ' '">
-            and name like concat('%',#{name},'%')
+            <if test="name != null and name != ''">
+                and name like concat('%', #{name}, '%')
             </if>
         </where>
         order by create_time desc
@@ -16,22 +16,22 @@
     <update id="update">
         update employee
         <set>
-            <if test="name != null and name != ' '">
+            <if test="name != null and name != ''">
                 name = #{name},
             </if>
-            <if test="username != null and username != ' '">
+            <if test="username != null and username != ''">
                 username = #{username},
             </if>
-            <if test="password != null and password != ' '">
+            <if test="password != null and password != ''">
                 password = #{password},
             </if>
-            <if test="phone != null and phone != ' '">
+            <if test="phone != null and phone != ''">
                 phone = #{phone},
             </if>
-            <if test="sex != null and sex != ' '">
+            <if test="sex != null">
                 sex = #{sex},
             </if>
-            <if test="idNumber != null and idNumber != ' '">
+            <if test="idNumber != null and idNumber != ''">
                 id_number = #{idNumber},
             </if>
             <if test="updateUser != null">
