@@ -100,4 +100,22 @@ public class SetmealServiceImpl implements SetmealService {
         });
 
     }
+
+    /**
+     * 根据id查询套餐
+     * @param id
+     * @return
+     */
+    @Override
+    public SetmealVO getById(Long id) {
+        //根据id查询套餐
+        Setmeal setmeal = setmealMapper.getById(id);
+        //根据套餐id查询套餐菜品关联数据
+        List<SetmealDish> setmealDishes = setmealDishMapper.getBySetmealId(id);
+        //将查询到的套餐数据和套餐菜品关联数据封装到SetmealVO中
+        SetmealVO setmealVO = new SetmealVO();
+        BeanUtils.copyProperties(setmeal, setmealVO);
+        setmealVO.setSetmealDishes(setmealDishes);
+        return setmealVO;
+    }
 }
