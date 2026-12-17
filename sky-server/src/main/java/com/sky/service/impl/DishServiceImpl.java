@@ -157,6 +157,19 @@ public class DishServiceImpl implements DishService {
         dishFlavorMapper.insertBatch(flavors);
 
     }
+
+    /**
+     * 根据分类id查询菜品
+     * @param categoryId
+     * @return
+     */
+    @Override
+    public List<Dish> getByCategoryId(Long categoryId) {
+        Dish dish = new Dish();
+        dish.setCategoryId(categoryId);
+        dish.setStatus(StatusConstant.ENABLE);
+        return dishMapper.getByCategoryId(dish);
+    }
 }
 
 
