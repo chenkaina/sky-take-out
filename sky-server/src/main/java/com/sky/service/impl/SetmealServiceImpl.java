@@ -6,9 +6,11 @@ import com.sky.constant.MessageConstant;
 import com.sky.constant.StatusConstant;
 import com.sky.dto.SetmealDTO;
 import com.sky.dto.SetmealPageQueryDTO;
+import com.sky.entity.Dish;
 import com.sky.entity.Setmeal;
 import com.sky.entity.SetmealDish;
 import com.sky.exception.DeletionNotAllowedException;
+import com.sky.exception.SetmealEnableFailedException;
 import com.sky.mapper.DishMapper;
 import com.sky.mapper.SetmealDishMapper;
 import com.sky.mapper.SetmealMapper;
@@ -148,5 +150,29 @@ public class SetmealServiceImpl implements SetmealService {
 
         //重新插入套餐和菜品关联表
         setmealDishMapper.insertBatch(setmealDishes);
+    }
+
+    /**
+     * 修改套餐状态
+     * @param status
+     * @param id
+     */
+    @Override
+    public void updateStatus(Integer status, Long id) {
+        //要起售套餐时，先判断是否有停售菜品，有停售菜品提示“套餐内包含未起售菜品。无法起售”
+        if(status == StatusConstant.ENABLE){
+            //根据套餐id查询套餐内包含的菜品，再判断该菜品是否未起售
+            List<Dish>  dishList = dishMapper.getBySetmealId(id);
+            dishList.forEach(dish -> {
+                if(StatusConstant.DISABLE == dish.getStatus()){
+                    throw new SetmealEnableFailedException(MessageConstant.SETMEAL_ENABLE_FAILED);
+                }
+            });
+        }
+        //封装套餐数据
+        Setmeal setmeal = new Setmeal();
+        setmeal.setStatus(status);
+        setmeal.setId(id);
+        setmealMapper.update(setmeal);
     }
 }
