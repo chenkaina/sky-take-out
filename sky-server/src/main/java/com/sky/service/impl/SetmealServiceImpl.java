@@ -18,6 +18,7 @@ import com.sky.vo.SetmealVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -35,6 +36,7 @@ public class SetmealServiceImpl implements SetmealService {
      * 新增套餐，同时保存套餐和菜品的关联关系
      * @param setmealDTO
      */
+    @Transactional
     @Override
     public void saveSetmeal(SetmealDTO setmealDTO) {
 
@@ -81,6 +83,7 @@ public class SetmealServiceImpl implements SetmealService {
      * 批量删除套餐
      * @param ids
      */
+    @Transactional
     @Override
     public void deleteSetmeal(List<Long> ids) {
         //先遍历ids,根据id查询每一个套餐，再根据status判断是否在出售
@@ -117,5 +120,33 @@ public class SetmealServiceImpl implements SetmealService {
         BeanUtils.copyProperties(setmeal, setmealVO);
         setmealVO.setSetmealDishes(setmealDishes);
         return setmealVO;
+    }
+
+
+    /**
+     * 修改套餐
+     * @param setmealDTO
+     */
+    @Transactional
+    @Override
+    public void updateSetmeal(SetmealDTO setmealDTO) {
+        Setmeal setmeal = new Setmeal();
+        BeanUtils.copyProperties(setmealDTO, setmeal);
+        //先修改套餐表
+        setmealMapper.update(setmeal);
+
+        //获取套餐表主键id
+        Long setmealId = setmealDTO.getId();
+
+        //删除套餐菜品关联表，操作setmeal_dish表
+        setmealDishMapper.deleteBySetmealId(setmealId);
+        List<SetmealDish> setmealDishes = setmealDTO.getSetmealDishes();
+        //为每一个菜品设置套餐id
+        setmealDishes.forEach(setmealDish ->{
+            setmealDish.setSetmealId(setmealId);
+        });
+
+        //重新插入套餐和菜品关联表
+        setmealDishMapper.insertBatch(setmealDishes);
     }
 }
