@@ -21,9 +21,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.HashMap;
 import java.util.Map;
 
-@RestController
+@RestController("userController")
 @RequestMapping("/user/user")
-@Api(tags = "c端用户相关接口")
+@Api(tags = "C端-分类接口")
 @Slf4j
 public class UserController {
     @Autowired
