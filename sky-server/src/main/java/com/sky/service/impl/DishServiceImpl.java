@@ -153,10 +153,9 @@ public class DishServiceImpl implements DishService {
             flavors.forEach(dishFlavor -> {
                 dishFlavor.setDishId(dishDTO.getId());
             });
+            //向口味表插入n条数据
+            dishFlavorMapper.insertBatch(flavors);
         }
-        //向口味表插入n条数据
-        dishFlavorMapper.insertBatch(flavors);
-
     }
 
     /**
@@ -194,6 +193,19 @@ public class DishServiceImpl implements DishService {
         }
 
         return dishVOList;
+    }
+
+    /**
+     * 起售或停用菜品
+     * @param status
+     * @param id
+     */
+    @Override
+    public void startOrStop(Integer status, Long id) {
+        Dish dish = new Dish();
+        dish.setStatus(status);
+        dish.setId(id);
+        dishMapper.update(dish);
     }
 }
 
