@@ -217,4 +217,49 @@ public class OrderServiceImpl implements OrderService {
 
         return orderVO;
     }
+
+    /**
+     * 用户取消订单
+     * @param id
+     */
+    @Override
+    public void userCancelById(Long id) throws Exception{
+        // 根据id查到对应的订单
+        Orders ordersDB = orderMapper.getById(id);
+        //校验订单是否存在
+        if(ordersDB == null){
+            throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
+        }
+
+        //拿到该订单的状态，判断该订单的状态  //订单状态 1待付款 2待接单 3已接单 4派送中 5已完成 6已取消
+        Integer status = ordersDB.getStatus();
+        if(status > 2){
+            //1.1商家已接单状态下或派送中状态下，用户取消订单需电话沟通商家
+            throw new OrderBusinessException(MessageConstant.ORDER_STATUS_ERROR);
+        }
+
+
+        //1.2待支付和待接单状态下，用户可直接取消订单
+        Orders orders = new Orders();
+        orders.setId(ordersDB.getId());
+        //如果在待接单状态下取消订单，需要给用户退款
+        //这里直接判断当前订单状态是否为待接单，如果是，则需要给用户退款，上面已经判断状态小于二无论如何都要修改状态为已取消
+        if(ordersDB.getStatus().equals(Orders.TO_BE_CONFIRMED)){
+            //需要给用户退款
+            //调用微信支付的退款接口
+            weChatPayUtil.refund(
+                    ordersDB.getNumber(), //商户订单号
+                    ordersDB.getNumber(), //商户退款单号
+                    new BigDecimal(0.01),//退款金额，单位 元
+                    new BigDecimal(0.01));//原订单金额
+            //支付状态修改为 退款
+            orders.setPayStatus(Orders.REFUND);
+        }
+
+        //取消订单后需要将订单状态修改为“已取消”
+        orders.setStatus(Orders.CANCELLED);
+        orders.setCancelReason("用户取消");
+        orders.setCancelTime(LocalDateTime.now());
+        orderMapper.update(orders);
+    }
 }
