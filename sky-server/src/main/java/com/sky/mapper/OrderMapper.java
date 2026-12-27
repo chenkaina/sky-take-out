@@ -74,4 +74,12 @@ public interface OrderMapper {
      * @return
      */
     Double sumByMap(Map map);
+
+
+    /**
+     * 根据条件查询订单数量或者订单有效数量
+     * @param map
+     * @return
+     */
+    Integer countByMap(Map map);
 }
